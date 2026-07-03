@@ -1,0 +1,120 @@
+# Deploy Cloudflare Workers
+
+Questo progetto viene deployato come Cloudflare Worker con asset statici da `frontend/dist`.
+
+URL produzione:
+
+```text
+https://qr-scan.nikline.workers.dev
+```
+
+## Primo login Wrangler
+
+Da terminale, nella root del progetto:
+
+```sh
+npx wrangler login
+```
+
+Autorizzare Wrangler dal browser quando Cloudflare apre la pagina di consenso.
+
+## Primo deploy e attivazione workers.dev
+
+Da terminale, nella root del progetto:
+
+```sh
+npm run build
+npx wrangler deploy
+```
+
+Al primo deploy Wrangler puo chiedere di registrare un sottodominio `workers.dev`.
+
+Rispondere:
+
+```text
+Would you like to register a workers.dev subdomain now? yes
+What would you like your workers.dev subdomain to be? nikline
+Creating a workers.dev subdomain for your account at https://nikline.workers.dev. Ok to proceed? yes
+```
+
+Dopo questo il Worker viene pubblicato su:
+
+```text
+https://qr-scan.nikline.workers.dev
+```
+
+## Secrets email
+
+Il backend richiede questi secrets Cloudflare:
+
+```text
+RESEND_API_KEY
+MAIL_TO
+MAIL_FROM
+```
+
+Impostarli da terminale con:
+
+```sh
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put MAIL_TO
+npx wrangler secret put MAIL_FROM
+```
+
+Valori usati:
+
+```text
+RESEND_API_KEY=<chiave API Resend>
+MAIL_TO=nikline9@gmail.com
+MAIL_FROM=Promos Italia | Nuovo Lead <onboarding@resend.dev>
+```
+
+Non salvare mai la chiave Resend reale in file committati.
+
+Dopo aver impostato o modificato i secrets, fare redeploy:
+
+```sh
+npx wrangler deploy
+```
+
+## Deploy automatico da GitHub
+
+Cloudflare e collegato al repository GitHub.
+
+Per pubblicare una modifica:
+
+```sh
+git add .
+git commit -m "Descrizione modifica"
+git push
+```
+
+Dopo il push sul branch configurato, Cloudflare avvia automaticamente una nuova build/deploy.
+
+## Deploy da GUI Cloudflare
+
+Da dashboard Cloudflare:
+
+```text
+Workers & Pages -> qr-scan -> Deployments
+```
+
+Da li si puo:
+
+- vedere lo stato delle build;
+- aprire i log;
+- cliccare `Retry build` per rilanciare l'ultimo deploy.
+
+Per modificare variabili/secrets dalla GUI:
+
+```text
+Workers & Pages -> qr-scan -> Settings -> Variables and Secrets
+```
+
+Poi tornare in:
+
+```text
+Workers & Pages -> qr-scan -> Deployments
+```
+
+e cliccare `Retry build`.
